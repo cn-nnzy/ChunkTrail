@@ -1,0 +1,40 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "cn-nnzy/chunktrail"
+
+import {
+  "moonbitlang/core/json",
+}
+
+// Values
+
+// Errors
+pub(all) suberror Problem {
+  Invalid(String)
+}
+
+// Types and methods
+pub struct Build {
+  // private fields
+}
+pub fn Build::files(Self) -> Array[String]
+pub fn Build::from_vite(String) -> Self raise Problem
+pub fn Build::manifest(Self) -> String
+pub fn Build::trace(Self, Array[String], Map[String, Int64]) -> Array[Step] raise Problem
+
+#derive(Eq, @json.ToJson)
+pub struct Charge {
+  file : String
+  bytes : Int64
+  via : Array[String]
+}
+
+#derive(Eq, @json.ToJson)
+pub struct Step {
+  target : String
+  added : Array[Charge]
+  bytes : Int64
+}
+
+// Type aliases
+
+// Traits

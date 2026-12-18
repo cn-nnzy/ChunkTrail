@@ -1,0 +1,52 @@
+# ChunkTrail
+
+How many new bytes does the next click add? ChunkTrail follows an explicit sequence of Vite manifest keys and lists the JavaScript and CSS files first needed at each step. Each file carries a path explaining why it entered the set.
+
+## Try a real build
+
+Use Node 24 or newer and the MoonBit stable channel. Run from this checkout.
+
+```sh
+moon update
+npx --yes vite@8.4.4 build example --manifest
+moon run cmd --target wasm -- example/dist index.html sales.js stock.js sales.js
+```
+
+The dashboard loads a shared calculator and stylesheet on demand. One Windows build with Vite 8.4.4 produced the following raw file sizes. Hashes and byte counts can vary by build.
+
+| Step | New bytes | What changed |
+| --- | ---: | --- |
+| index.html | 2943 | Entry script |
+| sales.js | 208 | Sales script (106), shared calculator (47) and CSS (55) |
+| stock.js | 104 | Only the stock script |
+| sales.js | 0 | Already loaded |
+
+Try reversing the two reports. The first report pays for the shared files. The total across both reports stays the same.
+
+## Analyze a project
+
+Enable Vite's `build.manifest` and CSS splitting. Pass the output directory followed by an entry key and optional dynamic import keys from `.vite/manifest.json`. Use source keys such as `src/routes/cart.ts`, even when the emitted files have hashed names. Use a trusted, complete local output tree without symlinks. The CLI stats all modeled files. A missing file, malformed input or impossible transition exits with status 2 and a diagnostic.
+
+The JSON array contains one record per step. Byte counts are decimal strings for lossless Int64 interchange. Each added file lists a shortest static path from that step's target, with ties broken by sorted keys. A CSS file inherits the path to the referring chunk.
+
+## Library
+
+The [public interface](pkg.generated.mbti) exposes a pure library for Wasm, Wasm-GC, JavaScript and native. The filesystem CLI targets Wasm with moonrun and native.
+
+1. Call `Build::from_vite(text)` and keep the snapshot. `manifest()` returns the original text including extension fields.
+2. Supply raw byte counts in a map keyed by the relative output paths from `files()`.
+3. Call `trace(keys, sizes)`. Only files reached during this trace need sizes. Catch `Invalid(message)` to handle errors. A retry starts with a fresh session.
+
+## Accounting rules
+
+- Load the first entry and its static imports transitively. A later target must occur in the dynamic imports of a loaded chunk. Previously exposed choices remain available.
+- Count each emitted path once per session, including associated CSS. Cycles terminate. Distinct paths with identical contents count separately.
+- Scope is explicitly linked .js, .mjs and .css outputs. Standalone CSS entries can start their own trace. Include global styles separately in your accounting when they are outside this graph.
+- Other assets and extension metadata remain in the original manifest and are outside the totals. HTML, images, fonts, Wasm binaries, runtime requests, preload hints, compression, actual browser caching and elapsed time are outside the model.
+- Limits include 4 Mi UTF-16 units of manifest text, 8 MiB for CLI manifest input, 262144 explanation path elements and signed 64-bit total bytes. Duplicate JSON keys, missing dependencies and unsafe relative paths are rejected.
+
+See [design and future work](DESIGN.md). Version comparison and budget checks are planned.
+
+## Sources and licensing
+
+Apache-2.0. The example and tests are authored here. Input semantics follow the [Vite manifest documentation](https://vite.dev/guide/backend-integration). [Vite 8.4.4](https://github.com/vitejs/vite/tree/v8.4.4) (MIT) generates local example artifacts, which are excluded from Git. The CLI uses [moonbitlang/async](https://github.com/moonbitlang/async) (Apache-2.0). No external code or fixtures are vendored.

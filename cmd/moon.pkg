@@ -1,0 +1,12 @@
+import {
+  "moonbitlang/core/json",
+  "cn-nnzy/chunktrail" @trail,
+  "moonbitlang/core/env",
+  "moonbitlang/async/fs",
+  "moonbitlang/async/stdio",
+  "moonbitlang/core/encoding/utf8",
+}
+
+supported_targets = "+wasm+native"
+
+pkgtype(kind: "executable")
