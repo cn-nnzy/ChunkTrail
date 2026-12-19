@@ -27,6 +27,7 @@ pub fn Build::choices(Self, Array[String], Map[String, Int64]) -> Array[Choice] 
 pub fn Build::compare(Self, Self, Array[String], Map[String, Int64], Map[String, Int64]) -> Comparison raise Problem
 pub fn Build::evaluate(Self, Budget, Map[String, Int64]) -> Verdict raise Problem
 pub fn Build::files(Self) -> Array[String]
+pub fn Build::forecast(Self, Array[String], Map[String, Int64]) -> Array[Forecast] raise Problem
 pub fn Build::from_vite(String) -> Self raise Problem
 pub fn Build::manifest(Self) -> String
 pub fn Build::trace(Self, Array[String], Map[String, Int64]) -> Array[Step] raise Problem
@@ -69,6 +70,15 @@ pub struct Comparison {
   peak_extra_bytes : Int64
 }
 pub fn Comparison::html(Self) -> String
+
+#derive(Eq, @json.ToJson)
+pub struct Forecast {
+  target : String
+  bytes : Int64
+  exclusive_bytes : Int64
+  shared_bytes : Int64
+  files : Array[String]
+}
 
 #derive(Eq, @json.ToJson)
 pub struct Limit {

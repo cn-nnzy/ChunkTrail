@@ -39,6 +39,7 @@ jobs:
       - run: npx --yes vite@8.4.4 build example --manifest
       - run: moon run cmd --target native -- --budget example/dist example/budget.json
       - run: npx --yes vite@8.4.4 build example --manifest --minify false --outDir ../_build/plain
+      - run: moon run cmd --target wasm -- --forecast example/dist index.html
       - run: moon run cmd --target wasm -- --compare example/dist _build/plain index.html sales.js stock.js
       - if: runner.os == 'Linux'
         run: moon run cmd --target wasm -- --html example/dist _build/plain index.html sales.js stock.js sales.js > _build/journey.html

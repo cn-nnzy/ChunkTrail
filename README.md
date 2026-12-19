@@ -31,6 +31,10 @@ Enable Vite's `build.manifest` and CSS splitting. Pass the output directory foll
 
 The JSON array contains one record per step. Byte counts are decimal strings for lossless Int64 interchange. Each added file lists a shortest static path from that step's target, with ties broken by sorted keys. A CSS file inherits the path to the referring chunk.
 
+## Price the next action
+
+Run `moon run cmd --target wasm -- --forecast example/dist index.html` to compare the next choices from one cache state. Each row includes all unpaid paths, exclusive bytes and bytes also needed by at least one other immediate choice. Adding these totals would double-count shared files. Append `sales.js` to see the calculator disappear from stock's cost. Omit the prefix for independent cold entries. Forecast stops above 262144 chunk and reference visits across alternatives.
+
 ## Library
 
 The [public interface](pkg.generated.mbti) exposes a pure library for Wasm, Wasm-GC, JavaScript and native. The filesystem CLI targets Wasm with moonrun and native.

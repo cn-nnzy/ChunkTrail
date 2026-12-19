@@ -28,6 +28,16 @@ async fn load(root : String) -> (@trail.Build, Map[String, Int64]) {
 
 ///|
 async fn run(args : Array[String]) -> Unit {
+  if args.get(1) == Some("--forecast") {
+    guard args.length() >= 3 else {
+      raise @trail.Invalid("usage: --forecast DIST [KEY ...]")
+    }
+    let (build, sizes) = load(args[2])
+    println(
+      @json.to_json(build.forecast(args[3:].to_owned(), sizes)).stringify(),
+    )
+    return
+  }
   if args.get(1) == Some("--budget") {
     guard args.length() == 4 else {
       raise @trail.Invalid("usage: --budget DIST POLICY.json")
