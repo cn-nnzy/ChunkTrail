@@ -68,6 +68,7 @@ pub struct Comparison {
   delta : Int64
   peak_extra_bytes : Int64
 }
+pub fn Comparison::html(Self) -> String
 
 #derive(Eq, @json.ToJson)
 pub struct Limit {

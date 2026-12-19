@@ -44,16 +44,20 @@ async fn run(args : Array[String]) -> Unit {
     }
     return
   }
-  if args.get(1) == Some("--compare") {
+  if args.get(1) == Some("--compare") || args.get(1) == Some("--html") {
     guard args.length() >= 5 else {
       raise @trail.Invalid(
-        "usage: --compare BASE_DIST NEW_DIST ENTRY [KEY ...]",
+        "usage: --compare or --html BASE_DIST NEW_DIST ENTRY [KEY ...]",
       )
     }
     let (base, old) = load(args[2])
     let (candidate, fresh) = load(args[3])
     let comparison = base.compare(candidate, args[4:].to_owned(), old, fresh)
-    println(@json.to_json(comparison).stringify())
+    if args[1] == "--html" {
+      @stdio.stdout.write(@utf8.encode(comparison.html()))
+    } else {
+      println(@json.to_json(comparison).stringify())
+    }
     return
   }
   if args.get(1) == Some("--choices") && args.length() >= 3 {

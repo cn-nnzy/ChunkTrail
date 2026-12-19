@@ -53,6 +53,17 @@ Run `moon run cmd --target wasm -- --compare old/dist new/dist index.html sales.
 
 See [design and future work](DESIGN.md).
 
+## Share an offline comparison
+
+After building the example, generate a second build without minification and compare both in a browser.
+
+```sh
+npx --yes vite@8.4.4 build example --manifest --minify false --outDir ../_build/plain
+moon run cmd --target wasm -- --html example/dist _build/plain index.html sales.js stock.js sales.js > _build/journey.html
+```
+
+Open `_build/journey.html` locally. Each expandable step shows the signed change, cumulative difference, raw bytes and import chains on both sides. Bars use the largest step across both builds as a common scale. The report contains manifest names and paths, so review those before sharing. The library provides the same standalone document through `Comparison::html()`. Linux CI publishes the example as the `journey-report` artifact.
+
 ## Enforce a journey budget
 
 Run `moon run cmd --target wasm -- --budget example/dist example/budget.json`. Check in a [policy](example/budget.json) with one inclusive raw byte cap for the journey and one per action, including repeats. Use decimal strings of 1–19 digits in nonnegative Int64 range. Extra fields and duplicate keys are errors.
