@@ -28,6 +28,18 @@ async fn load(root : String) -> (@trail.Build, Map[String, Int64]) {
 
 ///|
 async fn run(args : Array[String]) -> Unit {
+  if args.get(1) == Some("--compare") {
+    guard args.length() >= 5 else {
+      raise @trail.Invalid(
+        "usage: --compare BASE_DIST NEW_DIST ENTRY [KEY ...]",
+      )
+    }
+    let (base, old) = load(args[2])
+    let (candidate, fresh) = load(args[3])
+    let comparison = base.compare(candidate, args[4:].to_owned(), old, fresh)
+    println(@json.to_json(comparison).stringify())
+    return
+  }
   if args.get(1) == Some("--choices") && args.length() >= 3 {
     let (build, sizes) = load(args[2])
     println(

@@ -17,10 +17,19 @@ pub struct Build {
   // private fields
 }
 pub fn Build::choices(Self, Array[String], Map[String, Int64]) -> Array[Choice] raise Problem
+pub fn Build::compare(Self, Self, Array[String], Map[String, Int64], Map[String, Int64]) -> Comparison raise Problem
 pub fn Build::files(Self) -> Array[String]
 pub fn Build::from_vite(String) -> Self raise Problem
 pub fn Build::manifest(Self) -> String
 pub fn Build::trace(Self, Array[String], Map[String, Int64]) -> Array[Step] raise Problem
+
+#derive(Eq, @json.ToJson)
+pub struct Change {
+  before : Step
+  after : Step
+  delta : Int64
+  cumulative_delta : Int64
+}
 
 #derive(Eq, @json.ToJson)
 pub struct Charge {
@@ -34,6 +43,15 @@ pub struct Choice {
   target : String
   declared_by : String?
   loaded : Bool
+}
+
+#derive(Eq, @json.ToJson)
+pub struct Comparison {
+  steps : Array[Change]
+  before_bytes : Int64
+  after_bytes : Int64
+  delta : Int64
+  peak_extra_bytes : Int64
 }
 
 #derive(Eq, @json.ToJson)

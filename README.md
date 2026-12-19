@@ -47,7 +47,11 @@ The [public interface](pkg.generated.mbti) exposes a pure library for Wasm, Wasm
 - Other assets and extension metadata remain in the original manifest and are outside the totals. HTML, images, fonts, Wasm binaries, runtime requests, preload hints, compression, actual browser caching and elapsed time are outside the model.
 - Limits include 4 Mi UTF-16 units of manifest text, 8 MiB for CLI manifest input, 262144 explanation path elements and signed 64-bit total bytes. Duplicate JSON keys, missing dependencies and unsafe relative paths are rejected.
 
-See [design and future work](DESIGN.md). Version comparison and budget checks are planned.
+## Compare two builds
+
+Run `moon run cmd --target wasm -- --compare old/dist new/dist index.html sales.js stock.js` after building both revisions. Supply the same entry and action keys. The tool refuses an invalid route on either side. Each step carries both sets of file paths and explanations. Signed deltas are candidate minus baseline. A positive `peak_extra_bytes` shows the largest extra cost at any prefix even if the final delta is zero. Hashed files are never paired by guessing names. For a control run, use `example/dist` for both directories.
+
+See [design and future work](DESIGN.md).
 
 ## Sources and licensing
 
