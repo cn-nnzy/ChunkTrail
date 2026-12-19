@@ -1,9 +1,5 @@
 ///|
-async fn run(args : Array[String]) -> Unit {
-  guard args.length() >= 3 else {
-    raise @trail.Invalid("usage: chunktrail DIST ENTRY [DYNAMIC_KEY ...]")
-  }
-  let root = args[1]
+async fn load(root : String) -> (@trail.Build, Map[String, Int64]) {
   let path = root + "/.vite/manifest.json"
   let source = try {
     if @fs.file_size(path) > 8388608L {
@@ -27,6 +23,24 @@ async fn run(args : Array[String]) -> Unit {
     }
     sizes[file] = size
   }
+  (build, sizes)
+}
+
+///|
+async fn run(args : Array[String]) -> Unit {
+  if args.get(1) == Some("--choices") && args.length() >= 3 {
+    let (build, sizes) = load(args[2])
+    println(
+      @json.to_json(build.choices(args[3:].to_owned(), sizes)).stringify(),
+    )
+    return
+  }
+  guard args.length() >= 3 else {
+    raise @trail.Invalid(
+      "usage: chunktrail DIST ENTRY [DYNAMIC_KEY ...] or --choices DIST [KEY ...]",
+    )
+  }
+  let (build, sizes) = load(args[1])
   let steps = build.trace(args[2:].to_owned(), sizes)
   println(@json.to_json(steps).stringify())
 }

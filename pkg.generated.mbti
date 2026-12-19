@@ -16,6 +16,7 @@ pub(all) suberror Problem {
 pub struct Build {
   // private fields
 }
+pub fn Build::choices(Self, Array[String], Map[String, Int64]) -> Array[Choice] raise Problem
 pub fn Build::files(Self) -> Array[String]
 pub fn Build::from_vite(String) -> Self raise Problem
 pub fn Build::manifest(Self) -> String
@@ -26,6 +27,13 @@ pub struct Charge {
   file : String
   bytes : Int64
   via : Array[String]
+}
+
+#derive(Eq, @json.ToJson)
+pub struct Choice {
+  target : String
+  declared_by : String?
+  loaded : Bool
 }
 
 #derive(Eq, @json.ToJson)

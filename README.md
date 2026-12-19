@@ -25,6 +25,8 @@ Try reversing the two reports. The first report pays for the shared files. The t
 
 ## Analyze a project
 
+Discover valid keys with `moon run cmd --target wasm -- --choices example/dist`. Append `index.html sales.js` to see the dynamic imports now exposed. The sorted list includes previously loaded targets. Each choice names the first declaring chunk reached, or null for a cold entry. A loaded target can be revisited for zero additional bytes.
+
 Enable Vite's `build.manifest` and CSS splitting. Pass the output directory followed by an entry key and optional dynamic import keys from `.vite/manifest.json`. Use source keys such as `src/routes/cart.ts`, even when the emitted files have hashed names. Use a trusted, complete local output tree without symlinks. The CLI stats all modeled files. A missing file, malformed input or impossible transition exits with status 2 and a diagnostic.
 
 The JSON array contains one record per step. Byte counts are decimal strings for lossless Int64 interchange. Each added file lists a shortest static path from that step's target, with ties broken by sorted keys. A CSS file inherits the path to the referring chunk.

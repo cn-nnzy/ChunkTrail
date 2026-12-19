@@ -37,12 +37,21 @@ pub fn Build::trace(
   targets : Array[String],
   sizes : Map[String, Int64],
 ) -> Array[Step] raise Problem {
+  self.walk(targets, sizes).0
+}
+
+///|
+fn Build::walk(
+  self : Build,
+  targets : Array[String],
+  sizes : Map[String, Int64],
+) -> (Array[Step], Map[String, Bool], Map[String, String]) raise Problem {
   if targets.is_empty() {
     raise Invalid("supply an entry key")
   }
   let seen : Map[String, Bool] = Map([])
   let paid : Map[String, Bool] = Map([])
-  let available : Map[String, Bool] = Map([])
+  let available : Map[String, String] = Map([])
   let result = []
   let mut total_paths = 0
   let mut total = 0L
@@ -89,7 +98,9 @@ pub fn Build::trace(
         added.push(Charge::{ file, bytes, via, })
       }
       for next in node.lazy_keys {
-        available[next] = true
+        if !available.contains(next) {
+          available[next] = key
+        }
       }
       for next in node.imports {
         if !seen.contains(next) {
@@ -101,5 +112,5 @@ pub fn Build::trace(
     }
     result.push(Step::{ target, added, bytes: total - before, })
   }
-  result
+  (result, seen, available)
 }
