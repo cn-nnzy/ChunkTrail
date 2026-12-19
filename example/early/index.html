@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en">
+<title>Dashboard with a summary</title>
+<button id="sales">Daily sales</button>
+<button id="stock">Warehouse stock</button>
+<main></main>
+<script type="module">
+  import { total } from '../totals.js'
+  import '../main.js'
+  document.querySelector('main').textContent = 'Reports available ' + total([1, 1])
+</script>
+</html>

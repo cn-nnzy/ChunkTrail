@@ -28,6 +28,14 @@ async fn load(root : String) -> (@trail.Build, Map[String, Int64]) {
 
 ///|
 async fn run(args : Array[String]) -> Unit {
+  if args.get(1) == Some("--overlap") {
+    guard args.length() == 4 else {
+      raise @trail.Invalid("usage: --overlap DIST ENTRY")
+    }
+    let (build, sizes) = load(args[2])
+    println(@json.to_json(build.overlap(args[3], sizes)).stringify())
+    return
+  }
   if args.get(1) == Some("--route") {
     guard args.length() == 5 else {
       raise @trail.Invalid("usage: --route DIST ENTRY TARGET_KEY")

@@ -39,6 +39,17 @@ Run `moon run cmd --target wasm -- --forecast example/dist index.html` to compar
 
 Run `moon run cmd --target wasm -- --route example/dist index.html sales.js`. Use manifest keys for both endpoints. The result contains a dependency path, replayable action keys and the full cost of those actions including sibling imports. The search counts static edges as zero and dynamic edges as one. Ties follow deterministic discovery order with sorted adjacency. It minimizes the number of dynamic loads, not bytes. A path describes the build graph and does not guarantee that a UI interaction exists.
 
+## Check what loaded early
+
+The second dashboard uses the shared calculator at startup. Build and inspect it with
+
+```sh
+npx --yes vite@8.4.4 build example/early --manifest --outDir ../../_build/early
+moon run cmd --target wasm -- --overlap _build/early index.html
+```
+
+Compare with `--overlap example/dist index.html`. Every overlapping output has a cold import path and a sorted list of dynamic choices that need it. A separate list flags dynamic keys already in the static graph. Shared bytes count each path once, even with aliases or multiple consumers. These are whole emitted files. They can include required startup logic, so this measure does not estimate removable bytes. Only dynamic edges declared by the initial closure participate. The forecast visit limit applies.
+
 ## Library
 
 The [public interface](pkg.generated.mbti) exposes a pure library for Wasm, Wasm-GC, JavaScript and native. The filesystem CLI targets Wasm with moonrun and native.

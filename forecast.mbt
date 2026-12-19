@@ -42,7 +42,23 @@ pub fn Build::forecast(
     }
   }
   targets.sort()
+  let branches = self.closures(targets, loaded, paid)
   let counts : Map[String, Int32] = Map([])
+  for paths in branches {
+    for path in paths {
+      counts[path] = counts.get(path).unwrap_or(0) + 1
+    }
+  }
+  price(targets, branches, counts, sizes, initial)
+}
+
+///|
+fn Build::closures(
+  self : Build,
+  targets : Array[String],
+  loaded : Map[String, Bool],
+  paid : Map[String, Bool],
+) -> Array[Array[String]] raise Problem {
   let branches : Array[Array[String]] = []
   let mut work = 0
   for target in targets {
@@ -57,12 +73,13 @@ pub fn Build::forecast(
       let node = self.nodes[k]
       work += 1 + node.imports.length() + node.css.length()
       if work > 262144 {
-        raise Invalid("forecast exceeds 262144 chunk and reference visits")
+        raise Invalid(
+          "branch analysis exceeds 262144 chunk and reference visits",
+        )
       }
       for path in [node.file] + node.css {
         if !paid.contains(path) && !files.contains(path) {
           files[path] = true
-          counts[path] = counts.get(path).unwrap_or(0) + 1
         }
       }
       for dep in node.imports {
@@ -73,6 +90,17 @@ pub fn Build::forecast(
     paths.sort()
     branches.push(paths)
   }
+  branches
+}
+
+///|
+fn price(
+  targets : Array[String],
+  branches : Array[Array[String]],
+  counts : Map[String, Int32],
+  sizes : Map[String, Int64],
+  initial : Int64,
+) -> Array[Forecast] raise Problem {
   let result = []
   for i, files in branches {
     let mut bytes = 0L

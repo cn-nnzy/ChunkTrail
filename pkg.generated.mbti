@@ -30,6 +30,7 @@ pub fn Build::files(Self) -> Array[String]
 pub fn Build::forecast(Self, Array[String], Map[String, Int64]) -> Array[Forecast] raise Problem
 pub fn Build::from_vite(String) -> Self raise Problem
 pub fn Build::manifest(Self) -> String
+pub fn Build::overlap(Self, String, Map[String, Int64]) -> Overlap raise Problem
 pub fn Build::route(Self, String, String, Map[String, Int64]) -> Route raise Problem
 pub fn Build::trace(Self, Array[String], Map[String, Int64]) -> Array[Step] raise Problem
 
@@ -73,6 +74,12 @@ pub struct Comparison {
 pub fn Comparison::html(Self) -> String
 
 #derive(Eq, @json.ToJson)
+pub struct EarlyFile {
+  charge : Charge
+  needed_by : Array[String]
+}
+
+#derive(Eq, @json.ToJson)
 pub struct Forecast {
   target : String
   bytes : Int64
@@ -85,6 +92,15 @@ pub struct Forecast {
 pub struct Limit {
   target : String
   max_bytes : Int64
+}
+
+#derive(Eq, @json.ToJson)
+pub struct Overlap {
+  entry : String
+  initial_bytes : Int64
+  shared_bytes : Int64
+  already_loaded : Array[String]
+  files : Array[EarlyFile]
 }
 
 #derive(Eq, @json.ToJson)
