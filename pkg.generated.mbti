@@ -30,6 +30,7 @@ pub fn Build::files(Self) -> Array[String]
 pub fn Build::forecast(Self, Array[String], Map[String, Int64]) -> Array[Forecast] raise Problem
 pub fn Build::from_vite(String) -> Self raise Problem
 pub fn Build::manifest(Self) -> String
+pub fn Build::route(Self, String, String, Map[String, Int64]) -> Route raise Problem
 pub fn Build::trace(Self, Array[String], Map[String, Int64]) -> Array[Step] raise Problem
 
 #derive(Eq, @json.ToJson)
@@ -84,6 +85,13 @@ pub struct Forecast {
 pub struct Limit {
   target : String
   max_bytes : Int64
+}
+
+#derive(Eq, @json.ToJson)
+pub struct Route {
+  path : Array[String]
+  actions : Array[String]
+  steps : Array[Step]
 }
 
 #derive(Eq, @json.ToJson)

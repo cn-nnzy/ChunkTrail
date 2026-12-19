@@ -35,6 +35,10 @@ The JSON array contains one record per step. Byte counts are decimal strings for
 
 Run `moon run cmd --target wasm -- --forecast example/dist index.html` to compare the next choices from one cache state. Each row includes all unpaid paths, exclusive bytes and bytes also needed by at least one other immediate choice. Adding these totals would double-count shared files. Append `sales.js` to see the calculator disappear from stock's cost. Omit the prefix for independent cold entries. Forecast stops above 262144 chunk and reference visits across alternatives.
 
+## Find a route to a chunk
+
+Run `moon run cmd --target wasm -- --route example/dist index.html sales.js`. Use manifest keys for both endpoints. The result contains a dependency path, replayable action keys and the full cost of those actions including sibling imports. The search counts static edges as zero and dynamic edges as one. Ties follow deterministic discovery order with sorted adjacency. It minimizes the number of dynamic loads, not bytes. A path describes the build graph and does not guarantee that a UI interaction exists.
+
 ## Library
 
 The [public interface](pkg.generated.mbti) exposes a pure library for Wasm, Wasm-GC, JavaScript and native. The filesystem CLI targets Wasm with moonrun and native.
