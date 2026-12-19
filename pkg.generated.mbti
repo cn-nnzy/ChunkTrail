@@ -14,6 +14,12 @@ pub(all) suberror Problem {
 
 // Types and methods
 #derive(Eq, @json.ToJson)
+pub struct Allowance {
+  target : String
+  max_growth : Int64
+}
+
+#derive(Eq, @json.ToJson)
 pub struct Budget {
   max_total : Int64
   steps : Array[Limit]
@@ -23,6 +29,7 @@ pub fn Budget::parse(String) -> Self raise Problem
 pub struct Build {
   // private fields
 }
+pub fn Build::check_growth(Self, Self, GrowthPolicy, Map[String, Int64], Map[String, Int64]) -> GrowthVerdict raise Problem
 pub fn Build::choices(Self, Array[String], Map[String, Int64]) -> Array[Choice] raise Problem
 pub fn Build::compare(Self, Self, Array[String], Map[String, Int64], Map[String, Int64]) -> Comparison raise Problem
 pub fn Build::evaluate(Self, Budget, Map[String, Int64]) -> Verdict raise Problem
@@ -86,6 +93,33 @@ pub struct Forecast {
   exclusive_bytes : Int64
   shared_bytes : Int64
   files : Array[String]
+}
+
+#derive(Eq, @json.ToJson)
+pub struct GrowthCheck {
+  change : Change
+  max_growth : Int64
+  excess : Int64
+  prefix_excess : Int64
+}
+
+#derive(Eq, @json.ToJson)
+pub struct GrowthPolicy {
+  max_peak_growth : Int64
+  max_total_growth : Int64
+  steps : Array[Allowance]
+}
+pub fn GrowthPolicy::parse(String) -> Self raise Problem
+
+#derive(Eq, @json.ToJson)
+pub struct GrowthVerdict {
+  passed : Bool
+  steps : Array[GrowthCheck]
+  peak_growth : Int64
+  max_peak_growth : Int64
+  total_growth : Int64
+  max_total_growth : Int64
+  total_excess : Int64
 }
 
 #derive(Eq, @json.ToJson)

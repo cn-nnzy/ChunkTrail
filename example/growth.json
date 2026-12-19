@@ -1,0 +1,9 @@
+{
+  "max_peak_growth": "512",
+  "max_total_growth": "256",
+  "steps": [
+    {"target": "index.html", "max_growth": "256"},
+    {"target": "sales.js", "max_growth": "128"},
+    {"target": "stock.js", "max_growth": "128"}
+  ]
+}

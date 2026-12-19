@@ -28,6 +28,23 @@ async fn load(root : String) -> (@trail.Build, Map[String, Int64]) {
 
 ///|
 async fn run(args : Array[String]) -> Unit {
+  if args.get(1) == Some("--growth") {
+    guard args.length() == 5 else {
+      raise @trail.Invalid("usage: --growth BASE_DIST NEW_DIST POLICY.json")
+    }
+    let source = @utf8.decode(@fs.read_file(args[4]).binary()) catch {
+      _ => raise @trail.Invalid("cannot read UTF-8 growth policy " + args[4])
+    }
+    let policy = @trail.GrowthPolicy::parse(source)
+    let (base, old) = load(args[2])
+    let (candidate, fresh) = load(args[3])
+    let verdict = base.check_growth(candidate, policy, old, fresh)
+    @stdio.stdout.write(@utf8.encode(@json.to_json(verdict).stringify() + "\n"))
+    if !verdict.passed {
+      @env.exit(1)
+    }
+    return
+  }
   if args.get(1) == Some("--overlap") {
     guard args.length() == 4 else {
       raise @trail.Invalid("usage: --overlap DIST ENTRY")

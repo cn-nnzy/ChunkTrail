@@ -50,6 +50,12 @@ moon run cmd --target wasm -- --overlap _build/early index.html
 
 Compare with `--overlap example/dist index.html`. Every overlapping output has a cold import path and a sorted list of dynamic choices that need it. A separate list flags dynamic keys already in the static graph. Shared bytes count each path once, even with aliases or multiple consumers. These are whole emitted files. They can include required startup logic, so this measure does not estimate removable bytes. Only dynamic edges declared by the initial closure participate. The forecast visit limit applies.
 
+## Block growth between revisions
+
+Use `moon run cmd --target wasm -- --growth BASE_DIST NEW_DIST example/growth.json` in CI. Both builds must support the exact sequence in the [growth policy](example/growth.json). All allowances are inclusive decimal byte strings. Each action's `max_growth` limits the change in newly loaded bytes. The `max_peak_growth` cap applies after **every** prefix, even if later savings cancel an earlier regression. The final signed difference is checked against `max_total_growth`.
+
+The JSON result includes both builds' evidence, individual excesses, prefix excesses and final overage. Exit codes are 0 for pass, 1 for growth beyond any cap and 2 for invalid input. To reproduce an overrun, use `example/dist` and `_build/plain` from the offline comparison example in that order. Reverse them to check the smaller build. Absolute budgets remain independent.
+
 ## Library
 
 The [public interface](pkg.generated.mbti) exposes a pure library for Wasm, Wasm-GC, JavaScript and native. The filesystem CLI targets Wasm with moonrun and native.
