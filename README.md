@@ -53,6 +53,12 @@ Run `moon run cmd --target wasm -- --compare old/dist new/dist index.html sales.
 
 See [design and future work](DESIGN.md).
 
+## Enforce a journey budget
+
+Run `moon run cmd --target wasm -- --budget example/dist example/budget.json`. Check in a [policy](example/budget.json) with one inclusive raw byte cap for the journey and one per action, including repeats. Use decimal strings of 1–19 digits in nonnegative Int64 range. Extra fields and duplicate keys are errors.
+
+Exit 0 means all limits held. Exit 1 returns JSON with every step's excess and the separate total excess. Exit 2 means invalid data or an unavailable action. For a failing example, build with `npx --yes vite@8.4.4 build example --manifest --minify false --outDir ../_build/plain` and test `_build/plain` against the same policy.
+
 ## Sources and licensing
 
 Apache-2.0. The example and tests are authored here. Input semantics follow the [Vite manifest documentation](https://vite.dev/guide/backend-integration). [Vite 8.4.4](https://github.com/vitejs/vite/tree/v8.4.4) (MIT) generates local example artifacts, which are excluded from Git. The CLI uses [moonbitlang/async](https://github.com/moonbitlang/async) (Apache-2.0). No external code or fixtures are vendored.

@@ -1,0 +1,9 @@
+{
+  "max_total": "4096",
+  "steps": [
+    {"target": "index.html", "max_bytes": "3500"},
+    {"target": "sales.js", "max_bytes": "350"},
+    {"target": "stock.js", "max_bytes": "250"},
+    {"target": "sales.js", "max_bytes": "0"}
+  ]
+}
