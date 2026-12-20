@@ -87,6 +87,16 @@ Run `moon run cmd --target wasm -- --compare old/dist new/dist index.html sales.
 
 See [design and future work](DESIGN.md).
 
+## Explain a change by file
+
+Save a baseline as described above and build the unminified variant with the command in the next section. Then run
+
+```sh
+moon run cmd --target wasm -- --files snapshot:_build/base.json _build/plain index.html sales.js stock.js
+```
+
+The sorted JSON list joins exact emitted paths. Each side shows its first charged step (starting at 1), byte count and import chain. A null side means the journey did not load that path. A zero delta can still indicate earlier loading or a changed chain. Changed hashes appear as separate paths. Unchanged charges are omitted, so an empty list means equal accounting for this journey. Equal sizes do not prove equal file contents.
+
 ## Share an offline comparison
 
 After building the example, generate a second build without minification and compare both in a browser.

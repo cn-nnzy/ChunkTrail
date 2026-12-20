@@ -42,6 +42,7 @@ jobs:
       - run: moon run cmd --target native -- --compare snapshot:_build/base.json example/dist index.html sales.js
       - run: moon run cmd --target native -- --budget example/dist example/budget.json
       - run: npx --yes vite@8.4.4 build example --manifest --minify false --outDir ../_build/plain
+      - run: moon run cmd --target wasm -- --files snapshot:_build/base.json _build/plain index.html sales.js stock.js
       - run: moon run cmd --target wasm -- --growth _build/plain example/dist example/growth.json
       - run: npx --yes vite@8.4.4 build example/early --manifest --outDir ../../_build/early
       - run: moon run cmd --target wasm -- --overlap _build/early index.html

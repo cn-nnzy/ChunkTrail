@@ -80,12 +80,28 @@ pub struct Comparison {
   delta : Int64
   peak_extra_bytes : Int64
 }
+pub fn Comparison::file_changes(Self) -> Array[FileChange]
 pub fn Comparison::html(Self) -> String
 
 #derive(Eq, @json.ToJson)
 pub struct EarlyFile {
   charge : Charge
   needed_by : Array[String]
+}
+
+#derive(Eq, @json.ToJson)
+pub struct FileChange {
+  file : String
+  before : FirstUse?
+  after : FirstUse?
+  delta : Int64
+}
+
+#derive(Eq, @json.ToJson)
+pub struct FirstUse {
+  step : Int32
+  bytes : Int64
+  via : Array[String]
 }
 
 #derive(Eq, @json.ToJson)
