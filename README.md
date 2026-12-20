@@ -56,6 +56,15 @@ Use `moon run cmd --target wasm -- --growth BASE_DIST NEW_DIST example/growth.js
 
 The JSON result includes both builds' evidence, individual excesses, prefix excesses and final overage. Exit codes are 0 for pass, 1 for growth beyond any cap and 2 for invalid input. To reproduce an overrun, use `example/dist` and `_build/plain` from the offline comparison example in that order. Reverse them to check the smaller build. Absolute budgets remain independent.
 
+## Save a baseline without shipping the bundle
+
+```sh
+moon run cmd --target wasm -- --snapshot example/dist > _build/base.json
+moon run cmd --target wasm -- --compare snapshot:_build/base.json example/dist index.html sales.js
+```
+
+Use `snapshot:FILE` anywhere a build directory is accepted. The versioned JSON stores the original manifest text, including extensions, and sorted JS/CSS path and decimal byte pairs. It contains no bundle contents. Check the manifest for private paths before sharing. Restore validates the exact file set and rejects unknown envelope fields. Snapshots are trusted measurements without authentication or content verification. Limit 16 Mi UTF-16 units. Redirect output as UTF-8 without BOM.
+
 ## Library
 
 The [public interface](pkg.generated.mbti) exposes a pure library for Wasm, Wasm-GC, JavaScript and native. The filesystem CLI targets Wasm with moonrun and native.

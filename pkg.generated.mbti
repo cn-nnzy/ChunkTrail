@@ -38,7 +38,9 @@ pub fn Build::forecast(Self, Array[String], Map[String, Int64]) -> Array[Forecas
 pub fn Build::from_vite(String) -> Self raise Problem
 pub fn Build::manifest(Self) -> String
 pub fn Build::overlap(Self, String, Map[String, Int64]) -> Overlap raise Problem
+pub fn Build::restore(String) -> (Self, Map[String, Int64]) raise Problem
 pub fn Build::route(Self, String, String, Map[String, Int64]) -> Route raise Problem
+pub fn Build::snapshot(Self, Map[String, Int64]) -> String raise Problem
 pub fn Build::trace(Self, Array[String], Map[String, Int64]) -> Array[Step] raise Problem
 
 #derive(Eq, @json.ToJson)

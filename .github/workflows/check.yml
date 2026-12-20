@@ -37,6 +37,9 @@ jobs:
       - run: moon test --target js --deny-warn
       - run: moon test --target native --deny-warn
       - run: npx --yes vite@8.4.4 build example --manifest
+      - shell: bash
+        run: moon run cmd --target wasm -- --snapshot example/dist > _build/base.json
+      - run: moon run cmd --target native -- --compare snapshot:_build/base.json example/dist index.html sales.js
       - run: moon run cmd --target native -- --budget example/dist example/budget.json
       - run: npx --yes vite@8.4.4 build example --manifest --minify false --outDir ../_build/plain
       - run: moon run cmd --target wasm -- --growth _build/plain example/dist example/growth.json

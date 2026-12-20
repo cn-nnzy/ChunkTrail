@@ -1,5 +1,18 @@
 ///|
 async fn load(root : String) -> (@trail.Build, Map[String, Int64]) {
+  if root.has_prefix("snapshot:") {
+    let file = root[9:].to_owned()
+    let text = try {
+      if @fs.file_size(file) > 50331648L {
+        raise @trail.Invalid("oversized")
+      }
+      @utf8.decode(@fs.read_file(file).binary())
+    } catch {
+      _ =>
+        raise @trail.Invalid("check UTF-8 snapshot file (48 MiB max): " + file)
+    }
+    return @trail.Build::restore(text)
+  }
   let path = root + "/.vite/manifest.json"
   let source = try {
     if @fs.file_size(path) > 8388608L {
@@ -28,6 +41,14 @@ async fn load(root : String) -> (@trail.Build, Map[String, Int64]) {
 
 ///|
 async fn run(args : Array[String]) -> Unit {
+  if args.get(1) == Some("--snapshot") {
+    guard args.length() == 3 else {
+      raise @trail.Invalid("usage: --snapshot DIST")
+    }
+    let (build, sizes) = load(args[2])
+    @stdio.stdout.write(@utf8.encode(build.snapshot(sizes)))
+    return
+  }
   if args.get(1) == Some("--growth") {
     guard args.length() == 5 else {
       raise @trail.Invalid("usage: --growth BASE_DIST NEW_DIST POLICY.json")
