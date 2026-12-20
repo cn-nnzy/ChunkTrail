@@ -1,0 +1,155 @@
+----
+import {
+  "moonbitlang/async@0.22.10/fs",
+  "moonbitlang/async@0.22.10/shell",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+----
+
+///|
+async fn checked(
+  tool : String,
+  args : Array[String],
+  dir~ : String = ".",
+  status~ : Int32 = 0,
+) -> String {
+  let out = @shell.Cmd(tool, args, cwd=dir).output(timeout_ms=240000)
+  guard out.exit_code() == status else {
+    fail("\{tool}: wanted \{status}, got \{out.exit_code()}: \{out.stderr()}")
+  }
+  if status == 2 {
+    guard out.stdout().is_empty() &&
+      out.stderr().contains("unknown manifest key") else {
+      fail("missing invalid key diagnostic")
+    }
+  }
+  out.stdout().trim().to_owned()
+}
+
+///|
+async fn verify(dir : String, name : String, wasm : Bool) -> Unit {
+  let program = if wasm { "moonrun" } else { dir + "/" + name }
+  let prefix = if wasm { [name, "--"] } else { [] }
+  let base = "snapshot:dashboard.json"
+  let plain = "snapshot:plain.json"
+  let entry = "index.html"
+  let help = checked(program, prefix + ["--help"], dir~)
+  guard help.contains("--growth") else { fail("help missing") }
+  let html = checked(
+    program,
+    prefix + ["--html", base, plain, entry, "sales.js", "stock.js"],
+    dir~,
+  )
+  guard html.has_prefix("<!doctype html>") &&
+    html.has_suffix("</html>") &&
+    html.contains("sales.js") else {
+    fail("incomplete offline report")
+  }
+  let stored = @fs.read_file(dir + "/dashboard.json").text().trim().to_owned()
+  assert_eq(checked(program, prefix + ["--snapshot", base], dir~), stored)
+  let trace = checked(
+    program,
+    prefix + [base, entry, "sales.js", "stock.js", "sales.js"],
+    dir~,
+  )
+  guard @json.parse(trace)
+    is Array([_, _, _, { "bytes": "0", "added": [], .. }]) else {
+    fail("repeat visit charged twice")
+  }
+  let good = checked(program, prefix + ["--budget", base, "budget.json"], dir~)
+  guard @json.parse(good) is { "passed": true, .. } else {
+    fail("baseline budget failed")
+  }
+  let bad = checked(
+    program,
+    prefix + ["--growth", base, plain, "growth.json"],
+    dir~,
+    status=1,
+  )
+  guard @json.parse(bad) is { "passed": false, .. } else {
+    fail("unexpected growth verdict")
+  }
+  ignore(checked(program, prefix + [base, "missing"], dir~, status=2))
+  assert_eq(
+    checked(program, prefix + ["--files", base, base, entry], dir~),
+    "[]",
+  )
+}
+
+///|
+async fn main {
+  guard @env.args() is [_, host, arch, backend] &&
+    ["wasm", "native"].contains(backend) &&
+    ["Windows", "Linux", "macOS"].contains(host) &&
+    ["X64", "ARM64"].contains(arch) else {
+    fail("usage: moon run scripts/package.mbtx HOST ARCH native|wasm")
+  }
+  let windows = host == "Windows"
+  let wasm = backend == "wasm"
+  let name = if wasm {
+    "chunktrail.wasm"
+  } else if windows {
+    "chunktrail.exe"
+  } else {
+    "chunktrail"
+  }
+  let outputs = checked("moon", [
+    "build", "cmd", "--target", backend, "--release", "--output-json", "--deny-warn",
+  ])
+  let bins = []
+  for line in outputs.split("\n") {
+    if line.has_prefix("{") &&
+      @json.parse(line)
+      is {
+        "$message_type": "artifact",
+        "package": "cn-nnzy/chunktrail/cmd",
+        "target_backend": String(kind),
+        "path": String(path),
+        ..
+      } &&
+      kind == backend {
+      bins.push(path)
+    }
+  }
+  guard bins is [binary] else { fail("expected exactly one CLI artifact") }
+  let revision = checked("git", ["rev-parse", "HEAD"])
+  let folder = "_build/check-" + @env.now().to_string()
+  @fs.mkdir(folder)
+  let root = @fs.realpath(folder)
+  let src = root + "/bundle"
+  let dest = root + "/unpacked"
+  @fs.mkdir(src)
+  @fs.mkdir(dest)
+  @fs.write_file(src + "/" + name, @fs.read_file(binary))
+  if !windows && !wasm {
+    ignore(checked("chmod", ["+x", src + "/" + name]))
+  }
+  for
+    (path, file) in [
+      ("LICENSE", "LICENSE"),
+      ("QUICKSTART.md", "QUICKSTART.md"),
+      ("example/budget.json", "budget.json"),
+      ("example/growth.json", "growth.json"),
+    ] {
+    @fs.write_file(src + "/" + file, @fs.read_file(path))
+  }
+  for
+    (dist, file) in [
+      ("example/dist", "dashboard.json"),
+      ("_build/plain", "plain.json"),
+    ] {
+    let data = checked("moon", [
+      "run", "cmd", "--target", "wasm", "--", "--snapshot", dist,
+    ])
+    @fs.write_file(src + "/" + file, data)
+  }
+  @fs.write_file(src + "/REVISION", revision + "\n")
+  let ext = if windows { ".zip" } else { ".tar.gz" }
+  let archive = root + "/chunktrail-" + backend + "-" + host + "-" + arch + ext
+  let pack = if windows { "-acf" } else { "-czf" }
+  ignore(checked("tar", [pack, archive, "-C", src, "."]))
+  ignore(checked("tar", ["-xf", archive, "-C", dest]))
+  verify(dest, name, wasm)
+  println("Verified " + archive)
+}

@@ -2,6 +2,12 @@
 
 How many new bytes does the next click add? ChunkTrail follows an explicit sequence of Vite manifest keys and lists the JavaScript and CSS files first needed at each step. Each file carries a path explaining why it entered the set.
 
+## Download the CLI
+
+Open a successful [check run](https://github.com/cn-nnzy/ChunkTrail/actions/workflows/check.yml) and download the artifact for your OS and CPU. Extract the outer artifact and the archive inside it. Follow [QUICKSTART.md](QUICKSTART.md) to try the bundled snapshots without a local Node or MoonBit installation. Run `chunktrail --help` for all commands. Artifacts are CI builds retained for 14 days.
+
+CI builds the native executable, archives it and tests the extracted copy in a fresh directory. With both example builds present, `moon run scripts/package.mbtx Linux X64 native` reproduces the check on Linux x64. Substitute the runner OS and CPU as appropriate. For a portable smoke test use `wasm` as the final argument. The packaging script calls Git, MoonBit and tar.
+
 ## Try a real build
 
 Use Node 24 or newer and the MoonBit stable channel. Run from this checkout.
@@ -25,7 +31,7 @@ Try reversing the two reports. The first report pays for the shared files. The t
 
 ## Analyze a project
 
-Discover valid keys with `moon run cmd --target wasm -- --choices example/dist`. Append `index.html sales.js` to see the dynamic imports now exposed. The sorted list includes previously loaded targets. Each choice names the first declaring chunk reached, or null for a cold entry. A loaded target can be revisited for zero additional bytes.
+Discover valid keys with `moon run cmd --target wasm -- --choices example/dist`. Append `index.html sales.js` to see the dynamic imports now exposed. The sorted list includes previously loaded targets. The first declaring chunk is recorded as `declared_by` for dynamic choices. Cold entries omit this field. A loaded target can be revisited for zero additional bytes.
 
 Enable Vite's `build.manifest` and CSS splitting. Pass the output directory followed by an entry key and optional dynamic import keys from `.vite/manifest.json`. Use source keys such as `src/routes/cart.ts`, even when the emitted files have hashed names. Use a trusted, complete local output tree without symlinks. The CLI stats all modeled files. A missing file, malformed input or impossible transition exits with status 2 and a diagnostic.
 
@@ -95,7 +101,7 @@ Save a baseline as described above and build the unminified variant with the com
 moon run cmd --target wasm -- --files snapshot:_build/base.json _build/plain index.html sales.js stock.js
 ```
 
-The sorted JSON list joins exact emitted paths. Each side shows its first charged step (starting at 1), byte count and import chain. A null side means the journey did not load that path. A zero delta can still indicate earlier loading or a changed chain. Changed hashes appear as separate paths. Unchanged charges are omitted, so an empty list means equal accounting for this journey. Equal sizes do not prove equal file contents.
+The sorted JSON list joins exact emitted paths. Each side shows its first charged step (starting at 1), byte count and import chain. An omitted side means the journey did not load that path. A zero delta can still indicate earlier loading or a changed chain. Changed hashes appear as separate paths. Unchanged charges are omitted, so an empty list means equal accounting for this journey. Equal sizes do not prove equal file contents.
 
 ## Share an offline comparison
 
@@ -115,5 +121,7 @@ Run `moon run cmd --target wasm -- --budget example/dist example/budget.json`. C
 Exit 0 means all limits held. Exit 1 returns JSON with every step's excess and the separate total excess. Exit 2 means invalid data or an unavailable action. For a failing example, build with `npx --yes vite@8.4.4 build example --manifest --minify false --outDir ../_build/plain` and test `_build/plain` against the same policy.
 
 ## Sources and licensing
+
+The packaging workflow follows the native artifact discovery and extraction checks in [Yuejian](https://github.com/cn-nnzy/mtyuejian/blob/4f5599e/scripts/cli_candidate.mbtx) (Apache-2.0). The included smoke cases exercise ChunkTrail's own dashboard and policies.
 
 Apache-2.0. The example and tests are authored here. Input semantics follow the [Vite manifest documentation](https://vite.dev/guide/backend-integration). [Vite 8.4.4](https://github.com/vitejs/vite/tree/v8.4.4) (MIT) generates local example artifacts, which are excluded from Git. The CLI uses [moonbitlang/async](https://github.com/moonbitlang/async) (Apache-2.0). No external code or fixtures are vendored.

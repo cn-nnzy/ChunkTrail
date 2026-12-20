@@ -60,3 +60,11 @@ jobs:
       - run: moon run cmd --target wasm -- --choices example/dist index.html sales.js
       - run: moon run cmd --target wasm -- example/dist index.html sales.js stock.js sales.js
       - run: moon run cmd --target native -- example/dist index.html sales.js stock.js sales.js
+      - run: moon fmt --check scripts/package.mbtx
+      - run: moon run scripts/package.mbtx ${{ runner.os }} ${{ runner.arch }} native
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chunktrail-${{ runner.os }}-${{ runner.arch }}
+          path: _build/check-*/chunktrail-native-*
+          if-no-files-found: error
+          retention-days: 14

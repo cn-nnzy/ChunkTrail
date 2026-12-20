@@ -41,6 +41,29 @@ async fn load(root : String) -> (@trail.Build, Map[String, Int64]) {
 
 ///|
 async fn run(args : Array[String]) -> Unit {
+  if args.get(1) == Some("--help") || args.get(1) == Some("-h") {
+    println(
+      (
+        #|ChunkTrail   JS and CSS bytes along a Vite journey
+        #|
+        #|chunktrail BUILD ENTRY [KEY ...]            Trace new files per action
+        #|  --choices BUILD [KEY ...]                Discover available targets
+        #|  --forecast BUILD [KEY ...]               Price independent next actions
+        #|  --route BUILD ENTRY TARGET               Find a minimum dynamic route
+        #|  --overlap BUILD ENTRY                    Explain files loaded early
+        #|  --snapshot BUILD                         Export a portable baseline
+        #|  --compare BASE NEW ENTRY [KEY ...]       Compare two traces
+        #|  --files BASE NEW ENTRY [KEY ...]         Show changed file charges
+        #|  --html BASE NEW ENTRY [KEY ...]          Print an offline HTML report
+        #|  --budget BUILD POLICY.json               Check absolute byte caps
+        #|  --growth BASE NEW POLICY.json            Check growth caps
+        #|
+        #|BUILD, BASE and NEW accept a dist directory or snapshot:FILE.
+        #|Exit 0 success, 1 budget exceeded, 2 invalid input or host failure.
+      ),
+    )
+    return
+  }
   if args.get(1) == Some("--snapshot") {
     guard args.length() == 3 else {
       raise @trail.Invalid("usage: --snapshot DIST")
